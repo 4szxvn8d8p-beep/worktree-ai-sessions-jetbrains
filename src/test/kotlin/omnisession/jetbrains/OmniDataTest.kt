@@ -74,4 +74,12 @@ class OmniDataTest {
         assertFalse(OmniData.samePath("/home/me/app", "//wsl.localhost/Ubuntu/home/me/app2", windows = true))
         assertFalse(OmniData.samePath("/home/me/app", null, windows = true))
     }
+
+    @Test
+    fun convertsWslFolders() {
+        assertEquals("/home/me/app", OmniData.wslPath("\\\\wsl.localhost\\Ubuntu\\home\\me\\app\\"))
+        assertEquals("/", OmniData.wslPath("//wsl$/Ubuntu"))
+        assertEquals(null, OmniData.wslPath("X:\\code\\app"))
+        assertEquals(null, OmniData.wslPath("/home/me/app"))
+    }
 }

@@ -47,4 +47,22 @@ class ShellQuoteTest {
         assertNull(ShellQuote.quote("a\nb", ShellKind.POSIX))
         assertNull(ShellQuote.commandLine(ShellKind.POWERSHELL, "omnisession", listOf("a\rb")))
     }
+
+    @Test
+    fun chainsSeveralRuns() {
+        val runs = listOf(listOf("projects", "add-session", "/home/me/app", "Bug fix"), listOf("open", "/home/me/app", "Bug fix"))
+        assertEquals("omnisession projects add-session /home/me/app 'Bug fix' && omnisession open /home/me/app 'Bug fix'",
+            ShellQuote.commandLines(ShellKind.POSIX, "omnisession", runs))
+        assertEquals("omnisession projects add-session /home/me/app 'Bug fix'; omnisession open /home/me/app 'Bug fix'",
+            ShellQuote.commandLines(ShellKind.POWERSHELL, "omnisession", runs))
+        assertEquals(null, ShellQuote.commandLines(ShellKind.CMD, "omnisession", listOf(listOf("open"), listOf("open", "100%"))))
+    }
+
+    @Test
+    fun recognisesWslShells() {
+        assertEquals(true, ShellQuote.isWslShell("C:\\Windows\\System32\\wsl.exe -d Ubuntu"))
+        assertEquals(true, ShellQuote.isWslShell("ubuntu.exe"))
+        assertEquals(false, ShellQuote.isWslShell("C:\\Program Files\\Git\\bin\\bash.exe"))
+        assertEquals(false, ShellQuote.isWslShell(null))
+    }
 }
