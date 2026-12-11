@@ -1,6 +1,6 @@
 import org.jetbrains.intellij.platform.gradle.extensions.intellijPlatform
 
-rootProject.name = "omnisession-jetbrains"
+rootProject.name = "worktree-ai-sessions"
 
 plugins {
     id("org.jetbrains.intellij.platform.settings") version "2.20.1"

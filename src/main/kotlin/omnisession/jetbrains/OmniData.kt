@@ -5,17 +5,17 @@ import java.nio.file.Files
 import java.nio.file.InvalidPathException
 import java.nio.file.Path
 
-/** One session of an omnisession project (file `<project>.sessions/<id>.conf`). */
+/** One session of an Worktree project (file `<project>.sessions/<id>.conf`). */
 data class OmniSession(val id: String, val name: String, val mode: String, val lastUsed: String) {
     val neverUsed: Boolean get() = lastUsed.isBlank() || lastUsed.all { it == '0' }
 }
 
-/** One registered omnisession project (file `projects/<hash>.conf`). */
+/** One registered Worktree project (file `projects/<hash>.conf`). */
 data class OmniProject(val path: String, val name: String, val lastUsed: String, val sessions: List<OmniSession>)
 
 /**
- * Reads omnisession's own data folder. Read-only: every change goes through the omnisession command,
- * so the plugin never writes a file omnisession owns.
+ * Reads Worktree's own data folder. Read-only: every change goes through the Worktree command,
+ * so the plugin never writes a file Worktree owns.
  *
  * Layout (same on macOS, Linux and Windows):
  *   <home>/daten/config/projects/<hash>.conf             path=, name=, status=open|archived, last_used=
@@ -31,7 +31,7 @@ class OmniData(val home: Path, private val windows: Boolean) {
             return if (!Files.isDirectory(current) && Files.isDirectory(old)) old else current
         }
 
-    /** True when omnisession has been installed and run at least once with this data folder. */
+    /** True when Worktree has been installed and run at least once with this data folder. */
     fun exists(): Boolean = Files.isDirectory(home) && Files.isDirectory(configDir)
 
     /** Open projects whose folder exists, most recently used first. */
@@ -60,7 +60,7 @@ class OmniData(val home: Path, private val windows: Boolean) {
     }
 
     /**
-     * omnisession itself hides projects whose folder is gone. A Linux path seen from Windows (data folder inside WSL)
+     * Worktree itself hides projects whose folder is gone. A Linux path seen from Windows (data folder inside WSL)
      * cannot be checked from here, so it is kept.
      */
     private fun folderUsable(path: String): Boolean {
@@ -73,7 +73,7 @@ class OmniData(val home: Path, private val windows: Boolean) {
     }
 
     companion object {
-        /** `key=value` lines; like omnisession, the first line of a key wins. */
+        /** `key=value` lines; like Worktree, the first line of a key wins. */
         fun readConf(file: Path): Map<String, String> {
             val lines = try {
                 Files.readAllLines(file, StandardCharsets.UTF_8)
@@ -91,7 +91,7 @@ class OmniData(val home: Path, private val windows: Boolean) {
         }
 
         /**
-         * The data folder omnisession uses: the setting, else CLAUDE_SESSION_HOME, else the default
+         * The data folder Worktree uses: the setting, else CLAUDE_SESSION_HOME, else the default
          * (%LOCALAPPDATA%\claude-session on Windows, ~/.config/claude-session elsewhere).
          */
         fun locateHome(setting: String?, env: Map<String, String>, windows: Boolean, userHome: String): Path {
@@ -108,7 +108,7 @@ class OmniData(val home: Path, private val windows: Boolean) {
             if (p == "~" || p.startsWith("~/") || p.startsWith("~\\")) userHome + p.substring(1) else p
 
         /**
-         * Does the omnisession project folder [projectPath] belong to the IDE project folder [idePath]?
+         * Does the Worktree project folder [projectPath] belong to the IDE project folder [idePath]?
          * Handles backslashes, a trailing separator, case on Windows and WSL folders opened from Windows
          * (\\wsl.localhost\Ubuntu\home\me\app ↔ /home/me/app).
          */
@@ -117,9 +117,16 @@ class OmniData(val home: Path, private val windows: Boolean) {
             val a = normalize(projectPath)
             val b = normalize(idePath)
             if (a.equals(b, ignoreCase = windows)) return true
-            val wsl = Regex("^//(wsl\\$|wsl\\.localhost)/[^/]+(/.*)?$", RegexOption.IGNORE_CASE)
-            val stripped = wsl.find(b)?.groupValues?.get(2)?.ifEmpty { "/" } ?: return false
+            val stripped = wslPath(b) ?: return false
             return a == stripped
+        }
+
+        private val WSL_UNC = Regex("^//(wsl\\$|wsl\\.localhost)/[^/]+(/.*)?$", RegexOption.IGNORE_CASE)
+
+        /** The Linux path of a WSL folder opened from Windows (\\wsl.localhost\Ubuntu\home\me → /home/me), else null. */
+        fun wslPath(p: String): String? {
+            val m = WSL_UNC.find(normalize(p)) ?: return null
+            return m.groupValues[2].ifEmpty { "/" }
         }
 
         private fun normalize(p: String): String {

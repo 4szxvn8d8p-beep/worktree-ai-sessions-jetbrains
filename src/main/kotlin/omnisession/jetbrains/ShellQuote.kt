@@ -16,6 +16,12 @@ object ShellQuote {
         }
     }
 
+    /** True for the WSL launchers (wsl.exe, ubuntu.exe, …), where Worktree sees Linux paths. */
+    fun isWslShell(shellPath: String?): Boolean {
+        val exe = shellPath.orEmpty().trim().trim('"').replace('\\', '/').substringAfterLast('/').lowercase()
+        return exe.startsWith("wsl") || exe.startsWith("ubuntu") || exe.startsWith("debian")
+    }
+
     // Characters that need no quotes. Kept small on purpose: "=" starts an expansion in zsh,
     // "@" and "," mean splatting and arrays in PowerShell, a leading "-" is an operator there.
     private val SAFE_POSIX = Regex("^[A-Za-z0-9_./:+-]+$")
@@ -38,10 +44,19 @@ object ShellQuote {
 
     /** Full command line `command arg…`, or null if one part cannot be quoted for this shell. */
     fun commandLine(kind: ShellKind, command: String, args: List<String>): String? {
-        val cmd = command.trim().ifEmpty { "omnisession" }
+        val cmd = command.trim().ifEmpty { OmniSettings.DEFAULT_COMMAND }
         val quotedCmd = quote(cmd, kind) ?: return null
         val head = if (kind == ShellKind.POWERSHELL && quotedCmd != cmd) "& $quotedCmd" else quotedCmd
         val rest = args.map { quote(it, kind) ?: return null }
         return (listOf(head) + rest).joinToString(" ")
+    }
+
+    /**
+     * Several runs of [command] in one line, each with its own arguments. POSIX and cmd run the next one only after
+     * success (`&&`); Windows PowerShell 5.1 has no `&&`, so there the next one runs anyway (`;`).
+     */
+    fun commandLines(kind: ShellKind, command: String, runs: List<List<String>>): String? {
+        val lines = runs.map { commandLine(kind, command, it) ?: return null }
+        return lines.joinToString(if (kind == ShellKind.POWERSHELL) "; " else " && ")
     }
 }
