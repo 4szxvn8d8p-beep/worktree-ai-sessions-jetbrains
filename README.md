@@ -45,7 +45,7 @@ To build against an installed IDE instead of downloading one, set `platformLocal
 
 Try it in a sandbox IDE: `./gradlew runIde`.
 
-Check compatibility with the oldest (2024.3) and the recommended IDEs: `./gradlew verifyPlugin` (downloads those IDEs).
+Check compatibility with the oldest (2024.3) and the recommended IDEs: `./gradlew verifyPlugin` (downloads 8 IDEs, about 15 GB, the first time). Last run: compatible with all of them (2024.3 to 2026.3); the only note is the deprecated `createShellWidget` in 2026.1 and newer (see `TerminalLauncher.kt`).
 
 ## Publish on the JetBrains Marketplace
 
