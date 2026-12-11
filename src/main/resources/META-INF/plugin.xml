@@ -1,0 +1,32 @@
+<idea-plugin>
+    <!-- The ID is permanent once the plugin is on the JetBrains Marketplace. -->
+    <id>omnisession.jetbrains</id>
+    <name>omnisession</name>
+    <vendor url="https://omnisession.pages.dev">omnisession</vendor>
+
+    <description><![CDATA[
+    <p>Your <a href="https://omnisession.pages.dev">omnisession</a> projects and sessions in a tool window.</p>
+    <p>omnisession is one session manager for all AI coding tools: Claude Code, other AI CLIs and model APIs,
+    with work modes, skill packs and a fixed history per session.</p>
+    <ul>
+      <li>See the sessions of the open project first, then all other projects.</li>
+      <li>Double-click a session to start it in a new tab of the IDE terminal.</li>
+      <li>Add the open folder to omnisession with one click.</li>
+      <li>Works with PowerShell, cmd, zsh, bash and WSL terminals.</li>
+    </ul>
+    <p>Requires omnisession (free, MIT) on this computer. The plugin only reads omnisession's local data
+    folder and runs the omnisession command; it sends nothing anywhere.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+    <depends>org.jetbrains.plugins.terminal</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <toolWindow id="omnisession" anchor="right" icon="/icons/omnisession.svg"
+                    factoryClass="omnisession.jetbrains.OmniToolWindowFactory"/>
+        <applicationService serviceImplementation="omnisession.jetbrains.OmniSettings"/>
+        <applicationConfigurable parentId="tools" id="omnisession.settings" displayName="omnisession"
+                                 instance="omnisession.jetbrains.OmniConfigurable"/>
+        <notificationGroup id="omnisession" displayType="BALLOON"/>
+    </extensions>
+</idea-plugin>
