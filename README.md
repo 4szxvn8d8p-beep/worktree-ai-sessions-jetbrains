@@ -1,7 +1,7 @@
 # Worktree AI Sessions – plugin for JetBrains IDEs
 
 A plugin for PyCharm, IntelliJ IDEA, WebStorm, GoLand, CLion, PhpStorm, RubyMine, Rider and Android Studio (2024.3 and newer).
-It shows your [Worktree](https://omnisession.pages.dev) projects and AI sessions in a tool window and starts them in the IDE terminal.
+It shows your [Worktree](https://worktree-app.pages.dev) projects and AI sessions in a tool window and starts them in the IDE terminal.
 
 Worktree (formerly omnisession, before that claude-session) is a separate program (free, MIT). The plugin needs it on the same computer.
 The plugin is called *Worktree AI Sessions* because "Worktree" alone is the IDE's Git worktree feature; the two are not related.
@@ -60,7 +60,6 @@ The very first upload of a new plugin is done by hand on plugins.jetbrains.com; 
 
 ## Open points
 
-- Website: the link still points to omnisession.pages.dev; it changes once the new address of Worktree is fixed (`WEBSITE` in `OmniToolWindow.kt`, vendor and description in `plugin.xml`).
 - The Kotlin package stays `omnisession.jetbrains` (internal only, not visible to users).
 
 ## Licence

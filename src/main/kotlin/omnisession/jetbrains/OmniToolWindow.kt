@@ -44,7 +44,7 @@ import javax.swing.tree.TreeSelectionModel
 const val PLUGIN_NAME = "Worktree AI Sessions"
 
 // Open point: the website may move with the rename to Worktree.
-const val WEBSITE = "https://omnisession.pages.dev"
+const val WEBSITE = "https://worktree-app.pages.dev"
 
 /** Settings changed → every open Worktree window reloads. */
 fun interface OmniListener {

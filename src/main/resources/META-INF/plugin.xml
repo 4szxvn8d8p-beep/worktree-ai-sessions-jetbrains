@@ -2,11 +2,10 @@
     <!-- The ID is permanent once the plugin is on the JetBrains Marketplace. -->
     <id>worktree.jetbrains</id>
     <name>Worktree AI Sessions</name>
-    <!-- Open point: the website may move with the rename from omnisession to Worktree. -->
-    <vendor url="https://omnisession.pages.dev">Worktree</vendor>
+    <vendor url="https://worktree-app.pages.dev">Worktree</vendor>
 
     <description><![CDATA[
-    <p>Your <a href="https://omnisession.pages.dev">Worktree</a> AI sessions and projects in a tool window.</p>
+    <p>Your <a href="https://worktree-app.pages.dev">Worktree</a> AI sessions and projects in a tool window.</p>
     <p>Worktree (formerly omnisession) is one session manager for all AI coding tools: Claude Code, other AI CLIs
     and model APIs, with work modes, skill packs and a fixed history per session.
     It is not related to Git worktrees.</p>
