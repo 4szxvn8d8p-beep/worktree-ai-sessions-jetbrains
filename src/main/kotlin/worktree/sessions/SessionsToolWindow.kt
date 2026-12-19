@@ -36,7 +36,6 @@ import java.awt.event.MouseAdapter
 import java.awt.event.MouseEvent
 import java.text.DateFormat
 import java.util.Date
-import javax.swing.ButtonGroup
 import javax.swing.JComponent
 import javax.swing.JList
 import javax.swing.ListSelectionModel
@@ -200,15 +199,17 @@ private class NewSessionDialog(project: Project) : DialogWrapper(project) {
 
     init {
         title = "New Session"
-        ButtonGroup().apply { add(claude); add(other) }
         other.addChangeListener { commandField.isEnabled = other.isSelected }
         init()
     }
 
     override fun createCenterPanel(): JComponent = panel {
         row("Name:") { cell(name).align(AlignX.FILL).focused().comment("e.g. Development, Bugfix login") }
-        row { cell(claude) }
-        row { cell(other); cell(commandField).align(AlignX.FILL) }
+        // The UI DSL puts radio buttons into its own button group; they must be added inside buttonsGroup.
+        buttonsGroup {
+            row { cell(claude) }
+            row { cell(other); cell(commandField).align(AlignX.FILL) }
+        }
     }
 
     override fun getPreferredFocusedComponent(): JComponent = name
