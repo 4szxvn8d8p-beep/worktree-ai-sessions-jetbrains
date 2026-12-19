@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 – fix
+
+- **New Session…** no longer fails with an error: the dialog's choice between Claude Code and another command opens correctly.
+
 ## 0.1.1 – works on its own
 
 - The plugin no longer needs the Worktree program: no "Worktree was not found" and nothing else to download.
