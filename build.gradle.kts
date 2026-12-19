@@ -17,7 +17,7 @@ kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_21
         // No bridge methods for interface defaults: otherwise every default of ToolWindowFactory (getIcon, getAnchor,
-        // manage, …) is compiled into OmniToolWindowFactory, and the plugin verifier reports it as internal API usage.
+        // manage, …) is compiled into SessionsToolWindowFactory, and the plugin verifier reports it as internal API usage.
         jvmDefault = org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode.NO_COMPATIBILITY
     }
 }

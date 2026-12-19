@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1 – works on its own
+
+- The plugin no longer needs the Worktree program: no "Worktree was not found" and nothing else to download.
+- It keeps its own sessions per project (saved in the project's workspace file) and starts them in the IDE terminal.
+- Claude Code sessions keep their own conversation: the first start uses `claude --session-id <id>`, every later one `claude --resume <id>`.
+- A session can also run another command line instead, e.g. `codex`, `gemini` or `aider`.
+- New, rename and delete in the tool window; settings: the Claude Code command.
+- New website link: worktree-app.pages.dev.
+
 ## 0.1.0 – first version
 
 - Name: **Worktree AI Sessions** (Worktree was formerly omnisession). Default command `worktree`; the data folder `claude-session` and `CLAUDE_SESSION_HOME` stay.
