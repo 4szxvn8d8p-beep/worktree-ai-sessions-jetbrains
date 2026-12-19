@@ -1,4 +1,4 @@
-package omnisession.jetbrains
+package worktree.sessions
 
 /** The shell running in the IDE terminal decides how a command line has to be quoted. */
 enum class ShellKind { POSIX, POWERSHELL, CMD }
@@ -7,7 +7,7 @@ object ShellQuote {
 
     /** Shell kind from the terminal's shell path (Settings → Tools → Terminal). */
     fun kindFor(shellPath: String?, windows: Boolean): ShellKind {
-        val exe = shellPath.orEmpty().trim().trim('"').replace('\\', '/').substringAfterLast('/').lowercase()
+        val exe = exeName(shellPath)
         return when {
             exe.isEmpty() -> if (windows) ShellKind.POWERSHELL else ShellKind.POSIX
             exe.startsWith("pwsh") || exe.startsWith("powershell") -> ShellKind.POWERSHELL
@@ -16,11 +16,14 @@ object ShellQuote {
         }
     }
 
-    /** True for the WSL launchers (wsl.exe, ubuntu.exe, …), where Worktree sees Linux paths. */
+    /** True for the WSL launchers (wsl.exe, ubuntu.exe, …): the commands then run inside Linux. */
     fun isWslShell(shellPath: String?): Boolean {
-        val exe = shellPath.orEmpty().trim().trim('"').replace('\\', '/').substringAfterLast('/').lowercase()
+        val exe = exeName(shellPath)
         return exe.startsWith("wsl") || exe.startsWith("ubuntu") || exe.startsWith("debian")
     }
+
+    private fun exeName(shellPath: String?) =
+        shellPath.orEmpty().trim().trim('"').replace('\\', '/').substringAfterLast('/').lowercase()
 
     // Characters that need no quotes. Kept small on purpose: "=" starts an expansion in zsh,
     // "@" and "," mean splatting and arrays in PowerShell, a leading "-" is an operator there.
@@ -44,19 +47,11 @@ object ShellQuote {
 
     /** Full command line `command arg…`, or null if one part cannot be quoted for this shell. */
     fun commandLine(kind: ShellKind, command: String, args: List<String>): String? {
-        val cmd = command.trim().ifEmpty { OmniSettings.DEFAULT_COMMAND }
+        val cmd = command.trim()
+        if (cmd.isEmpty()) return null
         val quotedCmd = quote(cmd, kind) ?: return null
         val head = if (kind == ShellKind.POWERSHELL && quotedCmd != cmd) "& $quotedCmd" else quotedCmd
         val rest = args.map { quote(it, kind) ?: return null }
         return (listOf(head) + rest).joinToString(" ")
-    }
-
-    /**
-     * Several runs of [command] in one line, each with its own arguments. POSIX and cmd run the next one only after
-     * success (`&&`); Windows PowerShell 5.1 has no `&&`, so there the next one runs anyway (`;`).
-     */
-    fun commandLines(kind: ShellKind, command: String, runs: List<List<String>>): String? {
-        val lines = runs.map { commandLine(kind, command, it) ?: return null }
-        return lines.joinToString(if (kind == ShellKind.POWERSHELL) "; " else " && ")
     }
 }

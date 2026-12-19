@@ -1,4 +1,4 @@
-package omnisession.jetbrains
+package worktree.sessions
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -19,15 +19,15 @@ class ShellQuoteTest {
 
     @Test
     fun posix() {
-        assertEquals("omnisession open /home/me/app dev", ShellQuote.commandLine(ShellKind.POSIX, "omnisession", listOf("open", "/home/me/app", "dev")))
-        assertEquals("omnisession open '/home/me/my app' 'it'\\''s'", ShellQuote.commandLine(ShellKind.POSIX, "omnisession", listOf("open", "/home/me/my app", "it's")))
+        assertEquals("claude open /home/me/app dev", ShellQuote.commandLine(ShellKind.POSIX, "claude", listOf("open", "/home/me/app", "dev")))
+        assertEquals("claude open '/home/me/my app' 'it'\\''s'", ShellQuote.commandLine(ShellKind.POSIX, "claude", listOf("open", "/home/me/my app", "it's")))
         assertEquals("'=x' '\$(rm -rf ~)' '~'", listOf("=x", "\$(rm -rf ~)", "~").joinToString(" ") { ShellQuote.quote(it, ShellKind.POSIX)!! })
     }
 
     @Test
     fun powershell() {
-        assertEquals("omnisession open 'X:\\My Code\\app' dev", ShellQuote.commandLine(ShellKind.POWERSHELL, "omnisession", listOf("open", "X:\\My Code\\app", "dev")))
-        assertEquals("& 'C:\\Program Files\\omni\\omnisession.cmd' open", ShellQuote.commandLine(ShellKind.POWERSHELL, "C:\\Program Files\\omni\\omnisession.cmd", listOf("open")))
+        assertEquals("claude open 'X:\\My Code\\app' dev", ShellQuote.commandLine(ShellKind.POWERSHELL, "claude", listOf("open", "X:\\My Code\\app", "dev")))
+        assertEquals("& 'C:\\Program Files\\omni\\claude.cmd' open", ShellQuote.commandLine(ShellKind.POWERSHELL, "C:\\Program Files\\omni\\claude.cmd", listOf("open")))
         assertEquals("'a''b\u2019\u2019c'", ShellQuote.quote("a'b\u2019c", ShellKind.POWERSHELL))
         assertEquals("'@x'", ShellQuote.quote("@x", ShellKind.POWERSHELL))
         assertEquals("'a,b'", ShellQuote.quote("a,b", ShellKind.POWERSHELL))
@@ -37,25 +37,20 @@ class ShellQuoteTest {
 
     @Test
     fun cmdRefusesWhatItCannotQuote() {
-        assertEquals("omnisession open \"X:\\My Code\"", ShellQuote.commandLine(ShellKind.CMD, "omnisession", listOf("open", "X:\\My Code")))
-        assertNull(ShellQuote.commandLine(ShellKind.CMD, "omnisession", listOf("open", "100%")))
-        assertNull(ShellQuote.commandLine(ShellKind.CMD, "omnisession", listOf("a\"b")))
+        assertEquals("claude open \"X:\\My Code\"", ShellQuote.commandLine(ShellKind.CMD, "claude", listOf("open", "X:\\My Code")))
+        assertNull(ShellQuote.commandLine(ShellKind.CMD, "claude", listOf("open", "100%")))
+        assertNull(ShellQuote.commandLine(ShellKind.CMD, "claude", listOf("a\"b")))
     }
 
     @Test
     fun refusesLineBreaks() {
         assertNull(ShellQuote.quote("a\nb", ShellKind.POSIX))
-        assertNull(ShellQuote.commandLine(ShellKind.POWERSHELL, "omnisession", listOf("a\rb")))
+        assertNull(ShellQuote.commandLine(ShellKind.POWERSHELL, "claude", listOf("a\rb")))
     }
 
     @Test
-    fun chainsSeveralRuns() {
-        val runs = listOf(listOf("projects", "add-session", "/home/me/app", "Bug fix"), listOf("open", "/home/me/app", "Bug fix"))
-        assertEquals("omnisession projects add-session /home/me/app 'Bug fix' && omnisession open /home/me/app 'Bug fix'",
-            ShellQuote.commandLines(ShellKind.POSIX, "omnisession", runs))
-        assertEquals("omnisession projects add-session /home/me/app 'Bug fix'; omnisession open /home/me/app 'Bug fix'",
-            ShellQuote.commandLines(ShellKind.POWERSHELL, "omnisession", runs))
-        assertEquals(null, ShellQuote.commandLines(ShellKind.CMD, "omnisession", listOf(listOf("open"), listOf("open", "100%"))))
+    fun refusesEmptyCommand() {
+        assertNull(ShellQuote.commandLine(ShellKind.POSIX, "  ", listOf("x")))
     }
 
     @Test

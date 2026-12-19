@@ -5,29 +5,27 @@
     <vendor url="https://worktree-app.pages.dev">Worktree</vendor>
 
     <description><![CDATA[
-    <p>Your <a href="https://worktree-app.pages.dev">Worktree</a> AI sessions and projects in a tool window.</p>
-    <p>Worktree (formerly omnisession) is one session manager for all AI coding tools: Claude Code, other AI CLIs
-    and model APIs, with work modes, skill packs and a fixed history per session.
-    It is not related to Git worktrees.</p>
+    <p>Named AI coding sessions for each project, right in the IDE: start Claude Code (or any other AI CLI)
+    in the IDE terminal and come back to the same conversation later.</p>
     <ul>
-      <li>See the sessions of the open project first, then all other projects.</li>
-      <li>Double-click a session to start it in a new tab of the IDE terminal.</li>
-      <li>Create a new session, or add the open folder to Worktree, with one click.</li>
+      <li>One list of sessions per project in the tool window.</li>
+      <li>Every Claude Code session keeps its own conversation: opening it again continues where it stopped.</li>
+      <li>Other tools too: a session can run any command, e.g. <code>codex</code>, <code>gemini</code> or <code>aider</code>.</li>
+      <li>Create, rename and delete sessions with one click; double-click to open one in a new terminal tab.</li>
       <li>Works with PowerShell, cmd, zsh, bash and WSL terminals.</li>
     </ul>
-    <p>Requires Worktree (free, MIT) on this computer. The plugin only reads Worktree's local data
-    folder and runs the worktree command; it sends nothing anywhere.</p>
+    <p>Nothing else to install: the plugin only needs the AI tool you want to use (e.g. Claude Code).
+    It sends nothing anywhere. It is not related to Git worktrees.</p>
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
     <depends>org.jetbrains.plugins.terminal</depends>
 
     <extensions defaultExtensionNs="com.intellij">
-        <toolWindow id="Worktree AI Sessions" anchor="right" icon="/icons/omnisession.svg"
-                    factoryClass="omnisession.jetbrains.OmniToolWindowFactory"/>
-        <applicationService serviceImplementation="omnisession.jetbrains.OmniSettings"/>
+        <toolWindow id="Worktree AI Sessions" anchor="right" icon="/icons/sessions.svg"
+                    factoryClass="worktree.sessions.SessionsToolWindowFactory"/>
         <applicationConfigurable parentId="tools" id="worktree.ai.sessions.settings" displayName="Worktree AI Sessions"
-                                 instance="omnisession.jetbrains.OmniConfigurable"/>
+                                 instance="worktree.sessions.SettingsPage"/>
         <notificationGroup id="Worktree AI Sessions" displayType="BALLOON"/>
     </extensions>
 </idea-plugin>
